@@ -245,6 +245,12 @@
   .view-toggle { background: none; border: 1.5px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; color: var(--gray); }
   .view-toggle:hover { border-color: var(--red); color: var(--red); }
 
+
+  .panel.collapsible h2 { cursor: pointer; user-select: none; }
+  .panel.collapsible h2::after { content: '▾'; float: right; color: var(--gray); font-size: 14px; transition: transform .2s; }
+  .panel.collapsible.collapsed h2::after { content: '▸'; }
+  .panel.collapsible.collapsed .panel-body { display: none; }
+
 </style>
 <style>/* ===== NEW UI: FILTERS, FREEZER MODE, EXPORT ===== */
   .controls-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
@@ -308,8 +314,32 @@
 </style>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style id="tg-mobile">html{-webkit-text-size-adjust:100%}body{font-size:15px}.app{padding:10px}.panel{padding:12px;border-radius:12px}.panel h2{font-size:16px}header h1{font-size:21px}.controls{grid-template-columns:1fr 1fr;gap:10px}.control input,.control select{padding:10px;font-size:15px}button{padding:11px 14px;font-size:14px}.btn-row button{flex:1;min-width:120px}.recipes-grid{grid-template-columns:1fr;max-height:none}.week-grid{grid-template-columns:1fr 1fr;gap:8px}.stats-grid{grid-template-columns:repeat(2,1fr)}.shopping-list{columns:1}.member{min-width:100%}.member .m-controls{display:grid;grid-template-columns:1fr 1fr}#themeToggle{position:fixed;top:14px;right:14px;z-index:800}#toTop{position:fixed;bottom:18px;right:14px;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-size:20px;border:none;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:900;display:none}@media(max-width:520px){.controls,.week-grid{grid-template-columns:1fr}.btn-row button{min-width:100%}}</style>
-<style>.app{max-width:640px !important}.recipes-grid{grid-template-columns:1fr 1fr;gap:8px}</style></head>
+<style id="tg-mobile">
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-size: 15px; }
+  .app { padding: 10px; }
+  .panel { padding: 12px; border-radius: 12px; }
+  .panel h2 { font-size: 16px; }
+  header h1 { font-size: 21px; }
+  .controls { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .control input, .control select { padding: 10px; font-size: 15px; }
+  button { padding: 11px 14px; font-size: 14px; }
+  .btn-row button { flex: 1; min-width: 120px; }
+  .recipes-grid { grid-template-columns: 1fr; max-height: none; }
+  .week-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .shopping-list { columns: 1; }
+  .member { min-width: 100%; }
+  .member .m-controls { display: grid; grid-template-columns: 1fr 1fr; }
+  #themeToggle { position: fixed; top: 14px; right: 14px; z-index: 800; }
+  #toTop { position: fixed; bottom: 18px; right: 14px; width: 44px; height: 44px; border-radius: 50%; background: var(--red); color: #fff; font-size: 20px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,.25); z-index: 900; display: none; }
+  @media (max-width: 520px) { .controls, .week-grid { grid-template-columns: 1fr; } .btn-row button { min-width: 100%; } }
+</style>
+<style>
+  .app { max-width: 640px !important; }
+  .recipes-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  #tgMainBtnHide { display:none; }
+</style></head>
 <body>
 <div class="app">
 
@@ -350,8 +380,14 @@
   </div>
 
   <!-- 3. ВЫБОР БЛЮД -->
-  <div class="panel no-print">
+  <div class="panel no-print" style="text-align:center;">
+      <button onclick="buildMenu()" style="font-size:16px; padding:14px 40px;">🔄 СОБРАТЬ МЕНЮ НА НЕДЕЛЮ</button>
+      <p class="hint" style="margin-top:8px;">Сначала — параметры выше и семья. Блюда ниже — если хотите настроить список сами.</p>
+    </div>
+
+    <div class="panel no-print collapsible collapsed">
     <h2>3. Выберите блюда</h2>
+  <div class="panel-body">
     <div class="tabs" id="tabs"></div>
     <div class="filters-row">
       <label><input type="checkbox" id="filterVeg" onchange="renderRecipes()"> 🥬 Вегетарианские</label>
@@ -372,9 +408,8 @@
     </div>
     <div class="recipes-grid" id="recipesGrid"></div>
     <p class="hint" id="selectedCount">Выбрано: 0 блюд</p>
-  </div>
-
-  <!-- 4. МЕНЮ -->
+  </di</div>
+<!-- 4. МЕНЮ -->
   <div class="panel">
     <h2>4. Меню на неделю <span style="font-size:13px; color:var(--gray); font-weight:400;">(перетаскивайте блюда)</span></h2>
     <div class="day-nav no-print">
@@ -1069,6 +1104,10 @@ const CATEGORY_LABELS = { all:"Все", breakfast:"🍳 Завтраки", lunch
 /* ============================================================
    TOAST
    ============================================================ */
+document.addEventListener('click', function(e){
+  const h = e.target.closest('.panel.collapsible > h2');
+  if (h) { h.parentElement.classList.toggle('collapsed'); }
+});
 function toast(msg, type = "info") {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -2918,6 +2957,42 @@ document.getElementById("familyPortions").addEventListener("change", () => {
   saveToLocal(true);
 });
 
+
+// ===== Первый вход: выбор режима (семья/один) =====
+window.checkFirstRun = function(){
+  try {
+    if (localStorage.getItem('pp_firstRunDone')) return;
+    localStorage.setItem('pp_firstRunDone', '1');
+    // спросить через toast-модалку
+    const d = document.createElement('div');
+    d.className = 'mini-modal open';
+    d.id = 'firstRunModal';
+    d.innerHTML = '<div class="mini-box" style="text-align:center; max-width:440px;">' +
+      '<h3 style="color:var(--red); margin-bottom:10px;">🍽 Кого готовим?</h3>' +
+      '<p style="font-size:14px; color:#666; margin:0 0 16px;">Выберите режим — потом можно поменять в панели «Семья».</p>' +
+      '<button class="btn-primary" style="width:100%; padding:14px; border:none; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; margin-bottom:10px;" onclick="setFirstMode(\'family\')">👨‍👩‍👧 На всю семью</button>' +
+      '<button style="width:100%; padding:14px; border:2px solid var(--red); background:#fff; color:var(--red); border-radius:10px; font-size:15px; font-weight:700; cursor:pointer;" onclick="setFirstMode(\'single\')">👤 Только на меня</button>' +
+      '</div>';
+    document.body.appendChild(d);
+  } catch(e){}
+};
+window.setFirstMode = function(mode){
+  const sel = document.getElementById('familyPortions');
+  if (sel) {
+    sel.value = (mode === 'family') ? '1' : '0';
+    sel.dispatchEvent(new Event('change'));
+  }
+  const m = document.getElementById('firstRunModal');
+  if (m) m.remove();
+  toast(mode === 'family' ? 'Режим: на всю семью' : 'Режим: только на меня', 'success');
+  if (mode === 'single') {
+    toast('Совет: в панели «Семья» настройте себя и нажмите «→ взять как цель меню»', 'info');
+  }
+  if (typeof renderFamily === 'function') renderFamily();
+};
+// вызов после init
+setTimeout(function(){ if (typeof checkFirstRun === 'function') checkFirstRun(); }, 600);
+
 window.addEventListener("load", () => {
   const raw = localStorage.getItem("pp_menu_data");
   if (raw) toast("Найдено сохранённое меню. Нажмите «📂 Загрузить»", "info");
@@ -2949,11 +3024,14 @@ window.addEventListener("load", () => {
       const el = document.querySelector('header p');
       if (el) el.textContent = 'Привет, ' + (u.first_name || 'друг') + '!';
     }
+    // компактный список по умолчанию в TG
     window._compact = true;
     const vt = document.getElementById('viewToggle'); if (vt) vt.textContent = '▦ Карточки';
+    // main button
     const mb = tg.MainButton;
     mb.setText('🔄 СОБРАТЬ МЕНЮ'); mb.show();
     mb.onClick(function(){ if (typeof buildMenu === 'function') buildMenu(); if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium'); });
+    // back button при модалках
     tg.BackButton.onClick(function(){
       document.querySelectorAll('.modal-bg.open, .mini-modal.open').forEach(function(m){ m.classList.remove('open'); });
     });
