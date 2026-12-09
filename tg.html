@@ -222,6 +222,29 @@
   body.dark .portion-split { background: #1e2a40; }
   body.dark .eater-badge { background: #1e2a40; color: #7aa3e8; }
 
+
+  /* ===== ПОИСК ПО БЛЮДАМ ===== */
+  .search-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .search-bar input { flex: 1; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; }
+  .search-bar input:focus { outline: none; border-color: var(--red); }
+  .search-bar .cnt { align-self: center; font-size: 12.5px; color: var(--gray); white-space: nowrap; }
+  /* КОМПАКТНЫЙ СПИСОК (строки вместо карточек) */
+  .recipes-grid.compact { display: block; max-height: 70vh; }
+  .recipe-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-bottom: 1px dashed var(--border); cursor: pointer; font-size: 14px; }
+  .recipe-row:last-child { border-bottom: none; }
+  .recipe-row:hover { background: var(--red-light); }
+  body.dark .recipe-row:hover { background: #2a1f1e; }
+  .recipe-row .rr-check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: transparent; background: #fff; }
+  body.dark .recipe-row .rr-check { background: #1f2732; }
+  .recipe-row.sel .rr-check { background: var(--red); border-color: var(--red); color: #fff; }
+  .recipe-row .rr-name { flex: 1; font-weight: 600; }
+  .recipe-row .rr-kcal { color: var(--gray); font-size: 12px; white-space: nowrap; }
+  .recipe-row .rr-book { background: none; border: none; color: var(--blue); cursor: pointer; font-size: 15px; padding: 2px 4px; }
+  .recipe-row .rr-book:hover { color: var(--red); }
+  /* Кнопка переключения вида */
+  .view-toggle { background: none; border: 1.5px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; color: var(--gray); }
+  .view-toggle:hover { border-color: var(--red); color: var(--red); }
+
 </style>
 <style>/* ===== NEW UI: FILTERS, FREEZER MODE, EXPORT ===== */
   .controls-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
@@ -285,36 +308,32 @@
 </style>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style id="tg-adapter">
-  /* Telegram Mini App адаптер */
-  body { padding-top: 0 !important; }
-  .app { padding: 12px 10px !important; max-width: 640px !important; }
-  /* Убрать лишние кнопки (в TG навигация своя) */
-  .tg-hide { display: none !important; }
-  /* Компактнее панели */
-  .panel { padding: 14px 12px; border-radius: 12px; margin-bottom: 12px; }
-  .panel h2 { font-size: 15px; }
-  header h1 { font-size: 18px; }
-  header p { font-size: 12px; }
-  .controls { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .control input, .control select { padding: 9px; font-size: 15px; }
-  button { padding: 10px 12px; font-size: 13.5px; }
-  .recipes-grid { grid-template-columns: 1fr 1fr; gap: 8px; max-height: none; }
-  .recipe-card { padding: 10px; }
-  .recipe-card .title { font-size: 13.5px; }
-  .week-grid { grid-template-columns: 1fr; gap: 6px; }
-  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .shopping-list { columns: 1; font-size: 14px; }
+<style id="tg-mobile">
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-size: 15px; }
+  .app { padding: 10px; }
+  .panel { padding: 12px; border-radius: 12px; }
+  .panel h2 { font-size: 16px; }
+  header h1 { font-size: 21px; }
+  .controls { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .control input, .control select { padding: 10px; font-size: 15px; }
+  button { padding: 11px 14px; font-size: 14px; }
+  .btn-row button { flex: 1; min-width: 120px; }
+  .recipes-grid { grid-template-columns: 1fr; max-height: none; }
+  .week-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .shopping-list { columns: 1; }
   .member { min-width: 100%; }
   .member .m-controls { display: grid; grid-template-columns: 1fr 1fr; }
-  .mini-box { padding: 16px; }
-  /* Скрыть поле targetKcal (берём из семьи) */
-  .tg-target-hide { display: none; }
-  /* Кнопка TG внизу */
-  #tgMainBtn { position: fixed; bottom: 0; left: 0; right: 0; background: var(--red); color: #fff; border: none; padding: 16px; font-size: 15px; font-weight: 700; cursor: pointer; z-index: 500; display: none; }
-  body { padding-bottom: 60px !important; }
+  #themeToggle { position: fixed; top: 14px; right: 14px; z-index: 800; }
+  #toTop { position: fixed; bottom: 18px; right: 14px; width: 44px; height: 44px; border-radius: 50%; background: var(--red); color: #fff; font-size: 20px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,.25); z-index: 900; display: none; }
+  @media (max-width: 520px) { .controls, .week-grid { grid-template-columns: 1fr; } .btn-row button { min-width: 100%; } }
 </style>
-</head>
+<style>
+  .app { max-width: 640px !important; }
+  .recipes-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  #tgMainBtnHide { display:none; }
+</style></head>
 <body>
 <div class="app">
 
@@ -373,6 +392,11 @@
       <button class="ghost" onclick="selectAll()">Выбрать все</button>
       <button class="ghost" onclick="clearAll()">Снять все</button>
       <button class="ghost" onclick="selectVisible()">Выбрать видимые</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="recipeSearch" placeholder="🔍 Найти блюдо..." oninput="onSearchInput(this.value)">
+      <span class="cnt" id="searchCnt"></span>
+      <button class="view-toggle" id="viewToggle" onclick="toggleCompact()" title="Компактный список">☰ Список</button>
     </div>
     <div class="recipes-grid" id="recipesGrid"></div>
     <p class="hint" id="selectedCount">Выбрано: 0 блюд</p>
@@ -1269,7 +1293,10 @@ function renderTabs() {
 }
 
 function getFilteredRecipes() {
-  let list = activeFilter === "all" ? RECIPES : RECIPES.filter(r => r.meal === activeFilter);
+  const q = (window._searchQuery || '').trim();
+  let pre = RECIPES;
+  if (q) pre = RECIPES.filter(r => r.name.toLowerCase().includes(q));
+  let list = activeFilter === "all" ? pre : pre.filter(r => r.meal === activeFilter);
   if (document.getElementById("filterVeg").checked) list = list.filter(r => r.flags && r.flags.includes("veg"));
   if (document.getElementById("filterKids").checked) list = list.filter(r => r.flags && r.flags.includes("kids"));
   if (document.getElementById("filterLent").checked) list = list.filter(r => r.flags && r.flags.includes("lent"));
@@ -1281,9 +1308,29 @@ function getFilteredRecipes() {
 function renderRecipes() {
   const grid = document.getElementById("recipesGrid");
   grid.innerHTML = "";
+  grid.classList.toggle('compact', !!window._compact);
+  const cnt = document.getElementById('searchCnt');
+  if (cnt) cnt.textContent = '';
   const list = getFilteredRecipes();
   if (list.length === 0) {
     grid.innerHTML = "<p style='color:#999; padding:20px;'>Нет блюд по фильтрам.</p>";
+    return;
+  }
+  if (window._compact) {
+    // КОМПАКТНЫЙ СПИСОК
+    list.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'recipe-row' + (selected.has(r.id) ? ' sel' : '');
+      const flags = (r.flags || []);
+      const flagsStr = flags.includes('indulge') ? ' 🍰' : (flags.includes('veg') ? ' 🥬' : '') + (flags.includes('kids') ? '👶' : '');
+      row.innerHTML = '<span class="rr-check">✓</span><span class="rr-name">' + r.name + flagsStr + '</span>' +
+        '<span class="rr-kcal">' + r.kcal + ' ккал</span>' +
+        '<button class="rr-book" title="Рецепт">📖</button>';
+      row.onclick = () => toggleRecipe(r.id);
+      row.querySelector('.rr-book').onclick = (e) => { e.stopPropagation(); openRecipe(r.id); };
+      grid.appendChild(row);
+    });
+    updateSelectedCount();
     return;
   }
   list.forEach(r => {
@@ -2865,6 +2912,22 @@ window.pickReplace = function(id){
   toast('Заменено: ' + (RECIPES.find(function(x){ return x.id === id; }) || {}).name, 'success');
 };
 
+
+// ===== Поиск и компактный список =====
+window._searchQuery = '';
+window._compact = false;
+window.onSearchInput = function(v){
+  window._searchQuery = (v || '').toLowerCase();
+  clearTimeout(window._searchT);
+  window._searchT = setTimeout(renderRecipes, 200);
+};
+window.toggleCompact = function(){
+  window._compact = !window._compact;
+  const b = document.getElementById('viewToggle');
+  if (b) b.textContent = window._compact ? '▦ Карточки' : '☰ Список';
+  renderRecipes();
+};
+
 /* ============================================================
    ИНИЦИАЛИЗАЦИЯ
    ============================================================ */
@@ -2897,67 +2960,38 @@ window.addEventListener("load", () => {
   
 
 <script>
-// Telegram Mini App init
 (function(){
   try {
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (!tg) return; // не в Telegram — обычный браузер
-    tg.ready();
-    tg.expand();
-    // Тема Telegram
+    if (!tg) return;
+    tg.ready(); tg.expand();
     if (tg.colorScheme === 'dark') document.body.classList.add('dark');
     tg.onEvent('themeChanged', function(){
       if (tg.colorScheme === 'dark') document.body.classList.add('dark');
       else document.body.classList.remove('dark');
     });
-    // Скрыть main-кнопку для пользователей не-премиума
     tg.setHeaderColor('secondary_bg_color');
     tg.setBackgroundColor('secondary_bg_color');
-    // В шапке — имя пользователя Telegram
     if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
       const u = tg.initDataUnsafe.user;
       const el = document.querySelector('header p');
-      if (el) el.textContent = 'Привет, ' + (u.first_name || 'друг') + '! Семейное ПП-планирование';
+      if (el) el.textContent = 'Привет, ' + (u.first_name || 'друг') + '!';
     }
-    // Скрыть «🖨 Печать» и «💾 Сохранить» (в TG работает localStorage автоматически)
-    document.querySelectorAll('button').forEach(function(b){
-      if (b.innerText.includes('Печать') || b.innerText.includes('Сохранить в браузере')) b.classList.add('tg-hide');
-    });
-    // Главная кнопка TG: «Собрать меню»
+    // компактный список по умолчанию в TG
+    window._compact = true;
+    const vt = document.getElementById('viewToggle'); if (vt) vt.textContent = '▦ Карточки';
+    // main button
     const mb = tg.MainButton;
-    mb.setText('🔄 СОБРАТЬ МЕНЮ');
-    mb.show();
-    mb.onClick(function(){ if (typeof buildMenu === 'function') buildMenu(); });
-    // BackButton — закрыть модалку, если открыта
+    mb.setText('🔄 СОБРАТЬ МЕНЮ'); mb.show();
+    mb.onClick(function(){ if (typeof buildMenu === 'function') buildMenu(); if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium'); });
+    // back button при модалках
     tg.BackButton.onClick(function(){
-      const openModals = document.querySelectorAll('.modal-bg.open, .mini-modal.open');
-      if (openModals.length) {
-        openModals.forEach(function(m){ m.classList.remove('open'); });
-        tg.BackButton.hide();
-      } else {
-        tg.close();
-      }
+      document.querySelectorAll('.modal-bg.open, .mini-modal.open').forEach(function(m){ m.classList.remove('open'); });
     });
-    // Показывать BackButton при открытой модалке
-    const obs = new MutationObserver(function(){
-      const openModals = document.querySelectorAll('.modal-bg.open, .mini-modal.open');
-      if (openModals.length) tg.BackButton.show();
-      else tg.BackButton.hide();
-    });
-    document.body.addEventListener('click', function(){
-      setTimeout(function(){
-        const openModals = document.querySelectorAll('.modal-bg.open, .mini-modal.open');
-        if (openModals.length) tg.BackButton.show();
-      }, 100);
-    });
-    // haptic feedback при сборке
-    const origBuild = window.buildMenu;
-    window.buildMenu = function(){
-      const res = origBuild.apply(this, arguments);
-      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-      return res;
-    };
-  } catch(e) { console.warn('TG init:', e); }
+    new MutationObserver(function(){
+      if (document.querySelectorAll('.modal-bg.open, .mini-modal.open').length) tg.BackButton.show(); else tg.BackButton.hide();
+    }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
+  } catch(e) { console.warn('TG:', e); }
 })();
 </script>
 </body>
