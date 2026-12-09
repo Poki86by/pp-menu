@@ -308,32 +308,8 @@
 </style>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style id="tg-mobile">
-  html { -webkit-text-size-adjust: 100%; }
-  body { font-size: 15px; }
-  .app { padding: 10px; }
-  .panel { padding: 12px; border-radius: 12px; }
-  .panel h2 { font-size: 16px; }
-  header h1 { font-size: 21px; }
-  .controls { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .control input, .control select { padding: 10px; font-size: 15px; }
-  button { padding: 11px 14px; font-size: 14px; }
-  .btn-row button { flex: 1; min-width: 120px; }
-  .recipes-grid { grid-template-columns: 1fr; max-height: none; }
-  .week-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .shopping-list { columns: 1; }
-  .member { min-width: 100%; }
-  .member .m-controls { display: grid; grid-template-columns: 1fr 1fr; }
-  #themeToggle { position: fixed; top: 14px; right: 14px; z-index: 800; }
-  #toTop { position: fixed; bottom: 18px; right: 14px; width: 44px; height: 44px; border-radius: 50%; background: var(--red); color: #fff; font-size: 20px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,.25); z-index: 900; display: none; }
-  @media (max-width: 520px) { .controls, .week-grid { grid-template-columns: 1fr; } .btn-row button { min-width: 100%; } }
-</style>
-<style>
-  .app { max-width: 640px !important; }
-  .recipes-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  #tgMainBtnHide { display:none; }
-</style></head>
+<style id="tg-mobile">html{-webkit-text-size-adjust:100%}body{font-size:15px}.app{padding:10px}.panel{padding:12px;border-radius:12px}.panel h2{font-size:16px}header h1{font-size:21px}.controls{grid-template-columns:1fr 1fr;gap:10px}.control input,.control select{padding:10px;font-size:15px}button{padding:11px 14px;font-size:14px}.btn-row button{flex:1;min-width:120px}.recipes-grid{grid-template-columns:1fr;max-height:none}.week-grid{grid-template-columns:1fr 1fr;gap:8px}.stats-grid{grid-template-columns:repeat(2,1fr)}.shopping-list{columns:1}.member{min-width:100%}.member .m-controls{display:grid;grid-template-columns:1fr 1fr}#themeToggle{position:fixed;top:14px;right:14px;z-index:800}#toTop{position:fixed;bottom:18px;right:14px;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-size:20px;border:none;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:900;display:none}@media(max-width:520px){.controls,.week-grid{grid-template-columns:1fr}.btn-row button{min-width:100%}}</style>
+<style>.app{max-width:640px !important}.recipes-grid{grid-template-columns:1fr 1fr;gap:8px}</style></head>
 <body>
 <div class="app">
 
@@ -369,11 +345,7 @@
     </div>
     <div class="btn-row">
       <button onclick="buildMenu()">🔄 Собрать меню</button>
-      <button class="secondary" onclick="printMenu()">🖨️ Печать</button>
-      <button class="purple" onclick="exportPDF()">📄 PDF</button>
       <button class="green" onclick="exportCSV()">📊 CSV</button>
-      <button class="ghost" onclick="saveToLocal()">💾 Сохранить</button>
-      <button class="ghost" onclick="loadFromLocal()">📂 Загрузить</button>
     </div>
   </div>
 
@@ -2977,14 +2949,11 @@ window.addEventListener("load", () => {
       const el = document.querySelector('header p');
       if (el) el.textContent = 'Привет, ' + (u.first_name || 'друг') + '!';
     }
-    // компактный список по умолчанию в TG
     window._compact = true;
     const vt = document.getElementById('viewToggle'); if (vt) vt.textContent = '▦ Карточки';
-    // main button
     const mb = tg.MainButton;
     mb.setText('🔄 СОБРАТЬ МЕНЮ'); mb.show();
     mb.onClick(function(){ if (typeof buildMenu === 'function') buildMenu(); if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium'); });
-    // back button при модалках
     tg.BackButton.onClick(function(){
       document.querySelectorAll('.modal-bg.open, .mini-modal.open').forEach(function(m){ m.classList.remove('open'); });
     });
