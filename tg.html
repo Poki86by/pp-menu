@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Конструктор ПП-меню — полная версия</title>
+<title>Конструктор ПП-меню</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root {
@@ -22,6 +22,10 @@
   header p { margin: 0; color: var(--gray); font-size: 14px; }
   .panel { background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
   .panel h2 { margin: 0 0 14px; font-size: 18px; color: var(--red); border-left: 4px solid var(--red); padding-left: 10px; }
+  .support-panel h2 { color: var(--gray); border-color: var(--gray); }
+  .support-panel p { margin: 0 0 12px; color: var(--gray); }
+  .support-link { display: inline-block; padding: 9px 14px; border: 1.5px solid var(--border); border-radius: 8px; color: #555; background: #fff; text-decoration: none; font-weight: 600; }
+  .support-link:hover { border-color: var(--orange); color: #9a5a13; background: var(--orange-light); }
   .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
   .control label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; color: #444; }
   .control input, .control select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
@@ -161,6 +165,9 @@
   body.dark { background: #0f1419; }
   body.dark .panel { background: #1a2029; }
   body.dark .panel h2 { color: #ff7b6b; }
+  body.dark .support-panel h2, body.dark .support-panel p { color: #a0aab8; }
+  body.dark .support-link { background: #232b36; border-color: #2d3744; color: #e8ecf2; }
+  body.dark .support-link:hover { border-color: var(--orange); color: #ffc078; background: #2a2418; }
   body.dark header h1 { color: #ff7b6b; }
   body.dark, body.dark .panel, body.dark .member, body.dark .modal, body.dark .mini-box { color: #e8ecf2; }
   body.dark .control input, body.dark .control select, body.dark .member input, body.dark .member select,
@@ -344,7 +351,7 @@
 <div class="app">
 
   <header>
-    <h1>🧩 Конструктор ПП-меню — полная версия</h1>
+    <h1>🧩 Конструктор ПП-меню</h1>
     <p>202 рецепта · семейный расчёт КБЖУ · drag-and-drop · Excel · цены чека · план заготовок</p>
   </header>
 
@@ -451,6 +458,12 @@
     <p class="hint no-print">Простые гарниры и блюда, которые можно сделать за день до меню и убрать в холодильник.</p>
     <div id="nightPlan"></div>
   </div>
+
+  <section class="panel support-panel no-print" aria-labelledby="supportTitle">
+    <h2 id="supportTitle">💛 Поддержать проект</h2>
+    <p>Если меню вам полезно, можно оставить добровольное пожертвование через Telegram Stars. Все функции меню доступны бесплатно.</p>
+    <a class="support-link" id="donateButton" href="https://t.me/pp_zagotovki_bot?start=donate" target="_blank" rel="noopener noreferrer">Поддержать проект</a>
+  </section>
 
 </div>
 
@@ -3039,6 +3052,23 @@ window.addEventListener("load", () => {
       if (document.querySelectorAll('.modal-bg.open, .mini-modal.open').length) tg.BackButton.show(); else tg.BackButton.hide();
     }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
   } catch(e) { console.warn('TG:', e); }
+})();
+
+</script>
+<script id="donation-handler">
+(function(){
+  const button = document.getElementById('donateButton');
+  if (!button) return;
+  button.addEventListener('click', function(event){
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg || !tg.initData || typeof tg.openTelegramLink !== 'function') return;
+    try {
+      tg.openTelegramLink(button.href);
+      event.preventDefault();
+    } catch(e) {
+      console.warn('Не удалось открыть Telegram для поддержки:', e);
+    }
+  });
 })();
 </script>
 </body>
