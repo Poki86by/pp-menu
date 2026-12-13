@@ -462,7 +462,7 @@
   <section class="panel support-panel no-print" aria-labelledby="supportTitle">
     <h2 id="supportTitle">💛 Поддержать проект</h2>
     <p>Если меню вам полезно, можно оставить добровольное пожертвование через Telegram Stars. Все функции меню доступны бесплатно.</p>
-    <a class="support-link" id="donateButton" href="https://t.me/pp_zagotovki_bot" target="_blank" rel="noopener noreferrer">Поддержать проект</a>
+    <a class="support-link" id="donateButton" href="https://t.me/pp_zagotovki_bot?start=donate" target="_blank" rel="noopener noreferrer">Поддержать проект</a>
   </section>
 
 </div>
@@ -3054,16 +3054,22 @@ window.addEventListener("load", () => {
   } catch(e) { console.warn('TG:', e); }
 })();
 
-document.getElementById('donateButton').addEventListener('click', function(event){
-  const tg = window.Telegram && window.Telegram.WebApp;
-  if (!tg || !tg.initData || typeof tg.sendData !== 'function') return;
-  try {
-    tg.sendData(JSON.stringify({action:'donate'}));
-    event.preventDefault();
-  } catch(e) {
-    console.warn('Не удалось передать запрос на пожертвование в Telegram:', e);
-  }
-});
+</script>
+<script id="donation-handler">
+(function(){
+  const button = document.getElementById('donateButton');
+  if (!button) return;
+  button.addEventListener('click', function(event){
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg || !tg.initData || typeof tg.openTelegramLink !== 'function') return;
+    try {
+      tg.openTelegramLink(button.href);
+      event.preventDefault();
+    } catch(e) {
+      console.warn('Не удалось открыть Telegram для поддержки:', e);
+    }
+  });
+})();
 </script>
 </body>
 </html>
