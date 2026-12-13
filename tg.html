@@ -256,7 +256,9 @@
   .panel.collapsible h2 { cursor: pointer; user-select: none; }
   .panel.collapsible h2::after { content: '▾'; float: right; color: var(--gray); font-size: 14px; transition: transform .2s; }
   .panel.collapsible.collapsed h2::after { content: '▸'; }
+  .panel.collapsible.no-arrow > h2::after { content: none; }
   .panel.collapsible.collapsed .panel-body { display: none; }
+  .panel-toggle { margin-left: 12px; padding: 7px 12px; font-size: 13px; white-space: nowrap; }
 
 </style>
 <style>/* ===== NEW UI: FILTERS, FREEZER MODE, EXPORT ===== */
@@ -392,9 +394,9 @@
       <p class="hint" style="margin-top:8px;">Сначала — параметры выше и семья. Блюда ниже — если хотите настроить список сами.</p>
     </div>
 
-    <div class="panel no-print collapsible collapsed">
-    <h2>3. Выберите блюда</h2>
-  <div class="panel-body">
+    <div class="panel no-print collapsible collapsed no-arrow">
+    <h2>3. Выберите блюда <button type="button" class="panel-toggle" aria-expanded="false" aria-controls="dishPanelBody">Показать блюда</button></h2>
+  <div class="panel-body" id="dishPanelBody">
     <div class="tabs" id="tabs"></div>
     <div class="filters-row">
       <label><input type="checkbox" id="filterVeg" onchange="renderRecipes()"> 🥬 Вегетарианские</label>
@@ -415,7 +417,8 @@
     </div>
     <div class="recipes-grid" id="recipesGrid"></div>
     <p class="hint" id="selectedCount">Выбрано: 0 блюд</p>
-  </di</div>
+  </div>
+</div>
 <!-- 4. МЕНЮ -->
   <div class="panel">
     <h2>4. Меню на неделю <span style="font-size:13px; color:var(--gray); font-weight:400;">(перетаскивайте блюда)</span></h2>
@@ -1117,9 +1120,17 @@ const CATEGORY_LABELS = { all:"Все", breakfast:"🍳 Завтраки", lunch
 /* ============================================================
    TOAST
    ============================================================ */
+window.toggleCollapsiblePanel = function(panel){
+  var collapsed = panel.classList.toggle('collapsed');
+  var toggle = panel.querySelector('.panel-toggle');
+  if (toggle) {
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.textContent = collapsed ? 'Показать блюда' : 'Скрыть блюда';
+  }
+};
 document.addEventListener('click', function(e){
   const h = e.target.closest('.panel.collapsible > h2');
-  if (h) { h.parentElement.classList.toggle('collapsed'); }
+  if (h) { window.toggleCollapsiblePanel(h.parentElement); }
 });
 function toast(msg, type = "info") {
   const el = document.getElementById("toast");
